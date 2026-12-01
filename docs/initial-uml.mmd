@@ -1,0 +1,92 @@
+classDiagram
+    direction TB
+
+    class Program {
+        +main(args: String[]) void
+    }
+
+    class UserInterface {
+        -scanner: Scanner
+        -currentOrder: Order
+        +displayHomeScreen() void
+        -displayOrderScreen() void
+        -addBowl() void
+        -addDrink() void
+        -addSide() void
+        -checkout() void
+        -cancelOrder() void
+    }
+
+    class MenuItem {
+        <<abstract>>
+        +getPrice() double*
+        +getDescription() String*
+    }
+
+    class ThaiBowl {
+        -dishType: String
+        -size: String
+        -spiceLevel: String
+        -toppings: List~Topping~
+        -sauces: List~String~
+        -includedSides: List~String~
+        +addTopping(topping: Topping) void
+        +removeTopping(topping: Topping) void
+        +addSauce(sauce: String) void
+        +addIncludedSide(side: String) void
+        +setSpiceLevel(level: String) void
+        +getPrice() double
+        +getDescription() String
+    }
+
+    class Topping {
+        -name: String
+        -category: String
+        -extra: boolean
+        +getName() String
+        +getCategory() String
+        +isExtra() boolean
+        +getPrice(size: String) double
+    }
+
+    class Drink {
+        -flavor: String
+        -size: String
+        +getPrice() double
+        +getDescription() String
+    }
+
+    class Side {
+        -type: String
+        +getPrice() double
+        +getDescription() String
+    }
+
+    class Order {
+        -items: List~MenuItem~
+        +addItem(item: MenuItem) void
+        +getItems() List~MenuItem~
+        +getTotal() double
+        +getOrderDetails() String
+        +isEmpty() boolean
+        +clear() void
+    }
+
+    class ReceiptManager {
+        +saveReceipt(order: Order) void
+    }
+
+    MenuItem <|-- ThaiBowl
+    MenuItem <|-- Drink
+    MenuItem <|-- Side
+
+    ThaiBowl "1" *-- "0..*" Topping : contains
+    Order "1" *-- "0..*" MenuItem : contains
+
+    Program ..> UserInterface : starts
+    UserInterface --> Order : manages
+    UserInterface ..> ThaiBowl : creates
+    UserInterface ..> Drink : creates
+    UserInterface ..> Side : creates
+    UserInterface ..> ReceiptManager : uses
+    ReceiptManager ..> Order : saves
