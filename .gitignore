@@ -1,0 +1,17 @@
+# intellij files
+.idea/
+*.iml
+out/
+
+# maven build files
+target/
+
+# compiled java files
+*.class
+
+# operating system files
+.DS_Store
+Thumbs.db
+
+# generated receipts
+receipts/*.txt
