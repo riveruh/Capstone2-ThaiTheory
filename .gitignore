@@ -15,3 +15,4 @@ Thumbs.db
 
 # generated receipts
 receipts/*.txt
+receipts/
