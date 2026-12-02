@@ -112,12 +112,13 @@ public class UserInterface {
                     break;
 
                 case "4":
-                    System.out.println("Checkout otw");
+                    if (checkout()) {
+                        return;
+                    }
                     break;
 
                 case "0":
-                    currentOrder.clear();
-                    System.out.println(RED + "Order canceled." + RESET);
+                    cancelOrder();
                     return;
 
                 default:
@@ -283,6 +284,62 @@ public class UserInterface {
         System.out.println(GREEN + "\nSpring rolls added to your order!" + RESET);
         System.out.printf(GOLD + "Side total: $%.2f%n" + RESET,
                 side.getPrice());
+    }
+
+    private boolean checkout() {
+
+        if (currentOrder.isEmpty()) {
+            System.out.println(RED +
+                    "\nYour order is empty. Please add an item before checking out."
+                    + RESET);
+            return false;
+        }
+
+        System.out.println(GOLD + "\n========================================");
+        System.out.println("                CHECKOUT");
+        System.out.println("========================================" + RESET);
+
+        System.out.println(currentOrder.getOrderDetails());
+
+        System.out.println(GOLD + "Would you like to confirm your order?" + RESET);
+        System.out.println(GREEN + "[1] " + RESET + "Confirm Order");
+        System.out.println(RED + "[0] " + RESET + "Cancel Order");
+
+        int choice = readChoice(0, 1);
+
+        if (choice == 0) {
+            cancelOrder();
+            return true;
+        }
+
+        ReceiptManager receiptManager = new ReceiptManager();
+
+        // only complete the order if the receipt was saved
+        if (!receiptManager.saveReceipt(currentOrder)) {
+            System.out.println(RED +
+                    "Your order could not be completed. Please try again."
+                    + RESET);
+            return false;
+        }
+
+        System.out.println(GREEN + "\n========================================");
+        System.out.println("          ORDER CONFIRMED!");
+        System.out.println("========================================" + RESET);
+
+        System.out.printf(GOLD + "Order total: $%.2f%n" + RESET,
+                currentOrder.getTotal());
+
+        System.out.println(GREEN + "Your receipt has been saved." + RESET);
+        System.out.println("Thank you for dining with Thai Theory!");
+
+        currentOrder.clear();
+
+        return true;
+    }
+
+    private void cancelOrder() {
+        currentOrder.clear();
+        System.out.println(RED + "\nOrder canceled." + RESET);
     }
 
     private void selectToppings(ThaiBowl bowl, String title,
