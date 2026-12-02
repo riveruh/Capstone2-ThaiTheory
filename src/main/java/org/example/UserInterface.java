@@ -99,7 +99,7 @@ public class UserInterface {
 
             switch (choice) {
                 case "1":
-                    System.out.println("Bowl menu otw");
+                    addBowl();
                     break;
 
                 case "2":
@@ -124,5 +124,290 @@ public class UserInterface {
                             "Invalid option. Please try again." + RESET);
             }
         }
+    }
+
+    private void addBowl() {
+
+        System.out.println(GOLD + "\n========================================");
+        System.out.println("           BUILD YOUR THAI BOWL");
+        System.out.println("========================================" + RESET);
+
+        String[] dishes = {
+                "Pad Thai",
+                "Pad See Ew",
+                "Thai Fried Rice",
+                "Drunken Noodles"
+        };
+
+        String dish = selectOption("CHOOSE YOUR DISH", dishes);
+
+        String[] sizes = {
+                "Small",
+                "Medium",
+                "Large"
+        };
+
+        System.out.println(GRAY + "\nBase bowl prices:");
+        System.out.println("Small:  $3.50");
+        System.out.println("Medium: $7.50");
+        System.out.println("Large:  $9.50" + RESET);
+
+        String size = selectOption("CHOOSE YOUR SIZE", sizes);
+
+        ThaiBowl bowl = new ThaiBowl(dish, size);
+
+        String[] proteins = {
+                "Chicken",
+                "Beef",
+                "Pork",
+                "Shrimp",
+                "Tofu",
+                "Duck"
+        };
+
+        selectToppings(bowl, "CHOOSE YOUR PROTEINS",
+                proteins, "protein");
+
+        String[] premiumToppings = {
+                "Fried egg",
+                "Cashews",
+                "Crispy wontons",
+                "Bamboo shoots"
+        };
+
+        selectToppings(bowl, "CHOOSE YOUR PREMIUM TOPPINGS",
+                premiumToppings, "premium");
+
+        String[] regularToppings = {
+                "Bean sprouts",
+                "Green onions",
+                "Carrots",
+                "Thai basil",
+                "Broccoli",
+                "Bell peppers",
+                "Cabbage",
+                "Mushrooms",
+                "Cilantro"
+        };
+
+        selectToppings(bowl, "CHOOSE YOUR REGULAR TOPPINGS",
+                regularToppings, "regular");
+
+        selectSauces(bowl);
+        selectIncludedSides(bowl);
+
+        String[] spiceLevels = {
+                "No spice",
+                "Mild",
+                "Medium",
+                "Hot",
+                "Thai hot"
+        };
+
+        String spice = selectOption("CHOOSE YOUR SPICE LEVEL",
+                spiceLevels);
+
+        bowl.setSpiceLevel(spice);
+
+        currentOrder.addItem(bowl);
+
+        System.out.println(GREEN + "\nBowl added to your order!" + RESET);
+        System.out.printf(GOLD + "Bowl total: $%.2f%n" + RESET,
+                bowl.getPrice());
+    }
+
+    private void selectToppings(ThaiBowl bowl, String title,
+                                String[] options, String category) {
+
+        boolean[] selected = new boolean[options.length];
+
+        while (true) {
+
+            System.out.println(GOLD + "\n" + title + RESET);
+            System.out.println(GRAY +
+                    "----------------------------------------" + RESET);
+
+            for (int i = 0; i < options.length; i++) {
+
+                Topping topping = new Topping(options[i], category, false);
+
+                System.out.print(GREEN + "[" + (i + 1) + "] "
+                        + RESET + options[i]);
+
+                if (topping.getPrice(bowl.getSize()) > 0) {
+                    System.out.printf(" (+$%.2f)",
+                            topping.getPrice(bowl.getSize()));
+                } else {
+                    System.out.print(" (Included)");
+                }
+
+                if (selected[i]) {
+                    System.out.print(GRAY + " - Added" + RESET);
+                }
+
+                System.out.println();
+            }
+
+            System.out.println(GREEN + "[0] " + RESET + "Done");
+
+            int choice = readChoice(0, options.length);
+
+            if (choice == 0) {
+                return;
+            }
+
+            int index = choice - 1;
+
+            if (selected[index]) {
+                System.out.println(RED +
+                        "You already selected this topping." + RESET);
+                continue;
+            }
+
+            String toppingName = options[index];
+
+            bowl.addTopping(new Topping(toppingName, category, false));
+            selected[index] = true;
+
+            Topping extra = new Topping(toppingName, category, true);
+
+            System.out.println(GOLD + "\nWould you like extra "
+                    + toppingName.toLowerCase() + "?" + RESET);
+
+            if (extra.getPrice(bowl.getSize()) > 0) {
+                System.out.printf(GREEN + "[1] " + RESET +
+                        "Yes (+$%.2f)%n", extra.getPrice(bowl.getSize()));
+            } else {
+                System.out.println(GREEN + "[1] " + RESET + "Yes (Free)");
+            }
+
+            System.out.println(GREEN + "[0] " + RESET + "No");
+
+            int extraChoice = readChoice(0, 1);
+
+            // extra portions are added separately from the original topping
+            if (extraChoice == 1) {
+                bowl.addTopping(extra);
+            }
+
+            System.out.println(GREEN + toppingName + " added!" + RESET);
+
+            System.out.printf(GOLD + "Current bowl total: $%.2f%n" + RESET,
+                    bowl.getPrice());
+        }
+    }
+
+    private void selectSauces(ThaiBowl bowl) {
+
+        String[] sauces = {
+                "Peanut sauce",
+                "Sweet chili sauce",
+                "Tamarind sauce",
+                "Soy sauce",
+                "Fish sauce",
+                "Sriracha"
+        };
+
+        while (true) {
+
+            System.out.println(GOLD + "\nCHOOSE YOUR SAUCES" + RESET);
+            System.out.println(GRAY + "All sauces are included." + RESET);
+
+            for (int i = 0; i < sauces.length; i++) {
+                System.out.println(GREEN + "[" + (i + 1) + "] "
+                        + RESET + sauces[i]);
+            }
+
+            System.out.println(GREEN + "[0] " + RESET + "Done");
+
+            int choice = readChoice(0, sauces.length);
+
+            if (choice == 0) {
+                return;
+            }
+
+            String sauce = sauces[choice - 1];
+
+            if (bowl.getSauces().contains(sauce)) {
+                System.out.println(RED +
+                        "You already selected this sauce." + RESET);
+            } else {
+                bowl.addSauce(sauce);
+                System.out.println(GREEN + sauce + " added!" + RESET);
+            }
+        }
+    }
+
+    private void selectIncludedSides(ThaiBowl bowl) {
+
+        String[] sides = {
+                "Lime wedges",
+                "Crushed peanuts"
+        };
+
+        while (true) {
+
+            System.out.println(GOLD + "\nCHOOSE YOUR INCLUDED SIDES" + RESET);
+
+            for (int i = 0; i < sides.length; i++) {
+                System.out.println(GREEN + "[" + (i + 1) + "] "
+                        + RESET + sides[i]);
+            }
+
+            System.out.println(GREEN + "[0] " + RESET + "Done");
+
+            int choice = readChoice(0, sides.length);
+
+            if (choice == 0) {
+                return;
+            }
+
+            String side = sides[choice - 1];
+
+            if (bowl.getIncludedSides().contains(side)) {
+                System.out.println(RED +
+                        "You already selected this side." + RESET);
+            } else {
+                bowl.addIncludedSide(side);
+                System.out.println(GREEN + side + " added!" + RESET);
+            }
+        }
+    }
+
+    private int readChoice(int min, int max) {
+
+        while (true) {
+            System.out.print(GOLD + "Select an option: " + RESET);
+
+            try {
+                int choice = Integer.parseInt(scanner.nextLine().trim());
+
+                if (choice >= min && choice <= max) {
+                    return choice;
+                }
+
+            } catch (NumberFormatException e) {
+                // let the customer try again
+            }
+
+            System.out.println(RED +
+                    "Invalid option. Please try again." + RESET);
+        }
+    }
+
+    private String selectOption(String title, String[] options) {
+
+        System.out.println(GOLD + "\n" + title + RESET);
+        System.out.println(GRAY +
+                "----------------------------------------" + RESET);
+
+        for (int i = 0; i < options.length; i++) {
+            System.out.println(GREEN + "[" + (i + 1) + "] "
+                    + RESET + options[i]);
+        }
+
+        int choice = readChoice(1, options.length);
+
+        return options[choice - 1];
     }
 }
