@@ -1,3 +1,4 @@
+
 package org.example;
 
 import java.util.Scanner;
@@ -103,11 +104,11 @@ public class UserInterface {
                     break;
 
                 case "2":
-                    System.out.println("Drink menu otw");
+                    addDrink();
                     break;
 
                 case "3":
-                    System.out.println("Spring roll menu otw");
+                    addSide();
                     break;
 
                 case "4":
@@ -214,6 +215,74 @@ public class UserInterface {
         System.out.println(GREEN + "\nBowl added to your order!" + RESET);
         System.out.printf(GOLD + "Bowl total: $%.2f%n" + RESET,
                 bowl.getPrice());
+    }
+
+    private void addDrink() {
+
+        System.out.println(GOLD + "\n========================================");
+        System.out.println("               ADD A DRINK");
+        System.out.println("========================================" + RESET);
+
+        String[] sizes = {
+                "Small",
+                "Medium",
+                "Large"
+        };
+
+        System.out.println(GRAY + "\nDrink prices:");
+
+        for (String size : sizes) {
+            Drink drink = new Drink("", size);
+            System.out.printf("%s: $%.2f%n", size, drink.getPrice());
+        }
+
+        System.out.print(RESET);
+
+        String size = selectOption("CHOOSE YOUR DRINK SIZE", sizes);
+
+        String[] flavors = {
+                "Thai iced tea",
+                "Thai iced coffee",
+                "Coconut water",
+                "Jasmine tea"
+        };
+
+        String flavor = selectOption("CHOOSE YOUR DRINK", flavors);
+
+        Drink drink = new Drink(flavor, size);
+
+        currentOrder.addItem(drink);
+
+        System.out.println(GREEN + "\nDrink added to your order!" + RESET);
+        System.out.printf(GOLD + "Drink total: $%.2f%n" + RESET,
+                drink.getPrice());
+    }
+
+    private void addSide() {
+
+        System.out.println(GOLD + "\n========================================");
+        System.out.println("             ADD SPRING ROLLS");
+        System.out.println("========================================" + RESET);
+
+        String[] sides = {
+                "Vegetable spring rolls",
+                "Chicken spring rolls"
+        };
+
+        Side exampleSide = new Side(sides[0]);
+
+        System.out.printf(GRAY + "\nSpring rolls: $%.2f%n" + RESET,
+                exampleSide.getPrice());
+
+        String type = selectOption("CHOOSE YOUR SPRING ROLLS", sides);
+
+        Side side = new Side(type);
+
+        currentOrder.addItem(side);
+
+        System.out.println(GREEN + "\nSpring rolls added to your order!" + RESET);
+        System.out.printf(GOLD + "Side total: $%.2f%n" + RESET,
+                side.getPrice());
     }
 
     private void selectToppings(ThaiBowl bowl, String title,
