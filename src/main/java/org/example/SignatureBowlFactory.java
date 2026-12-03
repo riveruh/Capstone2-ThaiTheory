@@ -5,7 +5,8 @@ public class SignatureBowlFactory {
 
     public static ThaiBowl createChickenPadThai() {
 
-        ThaiBowl bowl = new ThaiBowl("Pad Thai", "Medium");
+        ThaiBowl bowl = new ThaiBowl(
+                "Pad Thai", "Medium", "Signature Chicken Pad Thai");
 
         bowl.addTopping(new Topping("Chicken", "protein", false));
         bowl.addTopping(new Topping("Bean sprouts", "regular", false));
@@ -21,7 +22,8 @@ public class SignatureBowlFactory {
 
     public static ThaiBowl createBangkokFireBowl() {
 
-        ThaiBowl bowl = new ThaiBowl("Drunken Noodles", "Large");
+        ThaiBowl bowl = new ThaiBowl(
+                "Drunken Noodles", "Large", "Bangkok Fire Bowl");
 
         bowl.addTopping(new Topping("Beef", "protein", false));
         bowl.addTopping(new Topping("Thai basil", "regular", false));

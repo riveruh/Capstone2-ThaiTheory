@@ -38,7 +38,7 @@ public class SignatureBowlFactoryTest {
 
         String description = bowl.getDescription();
 
-        assertTrue(description.contains("Chicken"));
+        assertTrue(description.contains("- Chicken"));
         assertTrue(description.contains("Bean sprouts"));
         assertTrue(description.contains("Green onions"));
     }
@@ -83,7 +83,8 @@ public class SignatureBowlFactoryTest {
         bowl.removeTopping(chicken);
 
         assertEquals(7.50, bowl.getPrice(), 0.01);
-        assertFalse(bowl.getDescription().contains("Chicken"));
+        assertFalse(bowl.getToppings().contains(chicken));
+        assertFalse(bowl.getDescription().contains("- Chicken"));
     }
 
     @Test
@@ -98,5 +99,88 @@ public class SignatureBowlFactoryTest {
         assertEquals(9.50, secondBowl.getPrice(), 0.01);
 
         assertNotSame(firstBowl, secondBowl);
+    }
+
+    @Test
+    public void testSignatureNames() {
+
+        ThaiBowl chickenPadThai =
+                SignatureBowlFactory.createChickenPadThai();
+
+        ThaiBowl bangkokFireBowl =
+                SignatureBowlFactory.createBangkokFireBowl();
+
+        assertEquals("Signature Chicken Pad Thai",
+                chickenPadThai.getSignatureName());
+
+        assertEquals("Bangkok Fire Bowl",
+                bangkokFireBowl.getSignatureName());
+
+        assertTrue(chickenPadThai.getDescription()
+                .contains("Signature Chicken Pad Thai"));
+
+        assertTrue(bangkokFireBowl.getDescription()
+                .contains("Bangkok Fire Bowl"));
+    }
+
+    @Test
+    public void testCustomizeSauces() {
+
+        ThaiBowl bowl = SignatureBowlFactory.createChickenPadThai();
+
+        bowl.removeSauce("Tamarind sauce");
+        bowl.addSauce("Peanut sauce");
+
+        assertFalse(bowl.getSauces().contains("Tamarind sauce"));
+        assertTrue(bowl.getSauces().contains("Peanut sauce"));
+
+        assertEquals(9.50, bowl.getPrice(), 0.01);
+    }
+
+    @Test
+    public void testCustomizeIncludedSides() {
+
+        ThaiBowl bowl = SignatureBowlFactory.createChickenPadThai();
+
+        bowl.removeIncludedSide("Crushed peanuts");
+        bowl.addIncludedSide("Lime wedges");
+
+        assertFalse(bowl.getIncludedSides().contains("Crushed peanuts"));
+        assertTrue(bowl.getIncludedSides().contains("Lime wedges"));
+
+        assertEquals(9.50, bowl.getPrice(), 0.01);
+    }
+
+    @Test
+    public void testCustomizeSpiceLevel() {
+
+        ThaiBowl bowl = SignatureBowlFactory.createBangkokFireBowl();
+
+        bowl.setSpiceLevel("Mild");
+
+        assertEquals("Mild", bowl.getSpiceLevel());
+        assertEquals(12.50, bowl.getPrice(), 0.01);
+    }
+
+    @Test
+    public void testCustomizedSignatureBowlInOrder() {
+
+        ThaiBowl bowl = SignatureBowlFactory.createChickenPadThai();
+
+        bowl.addTopping(new Topping("Fried egg", "premium", false));
+
+        Order order = new Order();
+
+        order.addItem(bowl);
+        order.addItem(new Drink("Thai iced tea", "Medium"));
+        order.addItem(new Side("Vegetable spring rolls"));
+
+        assertEquals(15.00, order.getTotal(), 0.01);
+
+        String details = order.getOrderDetails();
+
+        assertTrue(details.contains("Signature Chicken Pad Thai"));
+        assertTrue(details.contains("Fried egg"));
+        assertTrue(details.contains("Total: $15.00"));
     }
 }

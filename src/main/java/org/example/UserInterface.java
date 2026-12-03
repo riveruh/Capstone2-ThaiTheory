@@ -91,6 +91,7 @@ public class UserInterface {
             System.out.println(GREEN + "[2] " + RESET + "Add Drink");
             System.out.println(GREEN + "[3] " + RESET + "Add Spring Rolls");
             System.out.println(GREEN + "[4] " + RESET + "Checkout");
+            System.out.println(GREEN + "[5] " + RESET + "Signature Bowls");
             System.out.println(RED + "[0] " + RESET + "Cancel Order");
 
             System.out.println(GRAY + "----------------------------------------" + RESET);
@@ -115,6 +116,10 @@ public class UserInterface {
                     if (checkout()) {
                         return;
                     }
+                    break;
+
+                case "5":
+                    addSignatureBowl();
                     break;
 
                 case "0":
@@ -158,6 +163,129 @@ public class UserInterface {
 
         ThaiBowl bowl = new ThaiBowl(dish, size);
 
+        selectAllToppings(bowl);
+        selectSauces(bowl);
+        selectIncludedSides(bowl);
+        selectSpiceLevel(bowl);
+
+        addBowlToOrder(bowl);
+    }
+
+    private void addSignatureBowl() {
+
+        ThaiBowl chickenPadThai =
+                SignatureBowlFactory.createChickenPadThai();
+
+        ThaiBowl bangkokFireBowl =
+                SignatureBowlFactory.createBangkokFireBowl();
+
+        System.out.println(GOLD + "\n========================================");
+        System.out.println("             SIGNATURE BOWLS");
+        System.out.println("========================================" + RESET);
+
+        System.out.println(GREEN + "[1] " + RESET
+                + chickenPadThai.getSignatureName());
+
+        System.out.println(chickenPadThai.getDescription());
+        System.out.printf(GOLD + "Starting price: $%.2f%n" + RESET,
+                chickenPadThai.getPrice());
+
+        System.out.println(GRAY + "----------------------------------------" + RESET);
+
+        System.out.println(GREEN + "[2] " + RESET
+                + bangkokFireBowl.getSignatureName());
+
+        System.out.println(bangkokFireBowl.getDescription());
+        System.out.printf(GOLD + "Starting price: $%.2f%n" + RESET,
+                bangkokFireBowl.getPrice());
+
+        System.out.println(GRAY + "----------------------------------------" + RESET);
+        System.out.println(RED + "[0] " + RESET + "Go Back");
+
+        int choice = readChoice(0, 2);
+
+        switch (choice) {
+            case 1:
+                customizeSignatureBowl(chickenPadThai);
+                break;
+
+            case 2:
+                customizeSignatureBowl(bangkokFireBowl);
+                break;
+
+            case 0:
+                return;
+        }
+    }
+
+    private void customizeSignatureBowl(ThaiBowl bowl) {
+
+        while (true) {
+
+            System.out.println(GOLD + "\n========================================");
+            System.out.println("          CUSTOMIZE YOUR BOWL");
+            System.out.println("========================================" + RESET);
+
+            System.out.println(bowl.getDescription());
+
+            System.out.printf(GOLD + "\nCurrent total: $%.2f%n" + RESET,
+                    bowl.getPrice());
+
+            System.out.println(GRAY + "----------------------------------------" + RESET);
+
+            System.out.println(GREEN + "[1] " + RESET + "Add Toppings");
+            System.out.println(GREEN + "[2] " + RESET + "Remove Toppings");
+            System.out.println(GREEN + "[3] " + RESET + "Customize Sauces");
+            System.out.println(GREEN + "[4] " + RESET + "Customize Included Sides");
+            System.out.println(GREEN + "[5] " + RESET + "Change Spice Level");
+            System.out.println(GREEN + "[6] " + RESET + "Add Bowl to Order");
+            System.out.println(RED + "[0] " + RESET + "Cancel Bowl");
+
+            int choice = readChoice(0, 6);
+
+            switch (choice) {
+                case 1:
+                    selectAllToppings(bowl);
+                    break;
+
+                case 2:
+                    removeToppings(bowl);
+                    break;
+
+                case 3:
+                    customizeSauces(bowl);
+                    break;
+
+                case 4:
+                    customizeIncludedSides(bowl);
+                    break;
+
+                case 5:
+                    selectSpiceLevel(bowl);
+                    break;
+
+                case 6:
+                    addBowlToOrder(bowl);
+                    return;
+
+                case 0:
+                    System.out.println(RED + "Bowl canceled." + RESET);
+                    return;
+            }
+        }
+    }
+
+    private void addBowlToOrder(ThaiBowl bowl) {
+
+        currentOrder.addItem(bowl);
+
+        System.out.println(GREEN + "\nBowl added to your order!" + RESET);
+        System.out.printf(GOLD + "Bowl total: $%.2f%n" + RESET,
+                bowl.getPrice());
+    }
+
+    private void selectAllToppings(ThaiBowl bowl) {
+
         String[] proteins = {
                 "Chicken",
                 "Beef",
@@ -194,9 +322,9 @@ public class UserInterface {
 
         selectToppings(bowl, "CHOOSE YOUR REGULAR TOPPINGS",
                 regularToppings, "regular");
+    }
 
-        selectSauces(bowl);
-        selectIncludedSides(bowl);
+    private void selectSpiceLevel(ThaiBowl bowl) {
 
         String[] spiceLevels = {
                 "No spice",
@@ -210,12 +338,6 @@ public class UserInterface {
                 spiceLevels);
 
         bowl.setSpiceLevel(spice);
-
-        currentOrder.addItem(bowl);
-
-        System.out.println(GREEN + "\nBowl added to your order!" + RESET);
-        System.out.printf(GOLD + "Bowl total: $%.2f%n" + RESET,
-                bowl.getPrice());
     }
 
     private void addDrink() {
@@ -342,10 +464,24 @@ public class UserInterface {
         System.out.println(RED + "\nOrder canceled." + RESET);
     }
 
+    private boolean hasTopping(ThaiBowl bowl, String name,
+                               String category, boolean extra) {
+
+        for (Topping topping : bowl.getToppings()) {
+
+            if (topping.getName().equalsIgnoreCase(name)
+                    && topping.getCategory().equalsIgnoreCase(category)
+                    && topping.isExtra() == extra) {
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private void selectToppings(ThaiBowl bowl, String title,
                                 String[] options, String category) {
-
-        boolean[] selected = new boolean[options.length];
 
         while (true) {
 
@@ -367,8 +503,12 @@ public class UserInterface {
                     System.out.print(" (Included)");
                 }
 
-                if (selected[i]) {
+                if (hasTopping(bowl, options[i], category, false)) {
                     System.out.print(GRAY + " - Added" + RESET);
+                }
+
+                if (hasTopping(bowl, options[i], category, true)) {
+                    System.out.print(GRAY + " + Extra" + RESET);
                 }
 
                 System.out.println();
@@ -382,18 +522,28 @@ public class UserInterface {
                 return;
             }
 
-            int index = choice - 1;
+            String toppingName = options[choice - 1];
 
-            if (selected[index]) {
+            boolean alreadyAdded =
+                    hasTopping(bowl, toppingName, category, false);
+
+            boolean alreadyExtra =
+                    hasTopping(bowl, toppingName, category, true);
+
+            if (alreadyAdded && alreadyExtra) {
                 System.out.println(RED +
-                        "You already selected this topping." + RESET);
+                        "You already selected this topping and its extra portion."
+                        + RESET);
                 continue;
             }
 
-            String toppingName = options[index];
-
-            bowl.addTopping(new Topping(toppingName, category, false));
-            selected[index] = true;
+            if (!alreadyAdded) {
+                bowl.addTopping(new Topping(toppingName, category, false));
+                System.out.println(GREEN + toppingName + " added!" + RESET);
+            } else {
+                System.out.println(GRAY +
+                        toppingName + " is already included." + RESET);
+            }
 
             Topping extra = new Topping(toppingName, category, true);
 
@@ -414,9 +564,71 @@ public class UserInterface {
             // extra portions are added separately from the original topping
             if (extraChoice == 1) {
                 bowl.addTopping(extra);
+                System.out.println(GREEN +
+                        "Extra " + toppingName.toLowerCase() + " added!" + RESET);
             }
 
-            System.out.println(GREEN + toppingName + " added!" + RESET);
+            System.out.printf(GOLD + "Current bowl total: $%.2f%n" + RESET,
+                    bowl.getPrice());
+        }
+    }
+
+    private void removeToppings(ThaiBowl bowl) {
+
+        while (true) {
+
+            if (bowl.getToppings().isEmpty()) {
+                System.out.println(GRAY +
+                        "There are no toppings to remove." + RESET);
+                return;
+            }
+
+            System.out.println(GOLD + "\nREMOVE TOPPINGS" + RESET);
+
+            for (int i = 0; i < bowl.getToppings().size(); i++) {
+
+                Topping topping = bowl.getToppings().get(i);
+
+                String name = topping.getName();
+
+                if (topping.isExtra()) {
+                    name = "Extra " + name;
+                }
+
+                System.out.printf(GREEN + "[%d] " + RESET +
+                                "%s (-$%.2f)%n",
+                        i + 1, name, topping.getPrice(bowl.getSize()));
+            }
+
+            System.out.println(GREEN + "[0] " + RESET + "Done");
+
+            int choice = readChoice(0, bowl.getToppings().size());
+
+            if (choice == 0) {
+                return;
+            }
+
+            Topping topping = bowl.getToppings().get(choice - 1);
+
+            // removing the original topping also removes its extra portion
+            if (!topping.isExtra()) {
+
+                for (int i = bowl.getToppings().size() - 1; i >= 0; i--) {
+
+                    Topping selected = bowl.getToppings().get(i);
+
+                    if (selected.isExtra()
+                            && selected.getName().equalsIgnoreCase(topping.getName())
+                            && selected.getCategory().equalsIgnoreCase(topping.getCategory())) {
+
+                        bowl.removeTopping(selected);
+                    }
+                }
+            }
+
+            bowl.removeTopping(topping);
+
+            System.out.println(GREEN + "Topping removed!" + RESET);
 
             System.out.printf(GOLD + "Current bowl total: $%.2f%n" + RESET,
                     bowl.getPrice());
@@ -464,6 +676,48 @@ public class UserInterface {
         }
     }
 
+    private void customizeSauces(ThaiBowl bowl) {
+
+        while (true) {
+
+            System.out.println(GOLD + "\nCUSTOMIZE SAUCES" + RESET);
+            System.out.println("Current sauces: "
+                    + String.join(", ", bowl.getSauces()));
+
+            System.out.println(GREEN + "[1] " + RESET + "Add Sauces");
+            System.out.println(GREEN + "[2] " + RESET + "Remove Sauce");
+            System.out.println(GREEN + "[0] " + RESET + "Done");
+
+            int choice = readChoice(0, 2);
+
+            switch (choice) {
+                case 1:
+                    selectSauces(bowl);
+                    break;
+
+                case 2:
+                    if (bowl.getSauces().isEmpty()) {
+                        System.out.println(GRAY +
+                                "There are no sauces to remove." + RESET);
+                        break;
+                    }
+
+                    String[] sauces =
+                            bowl.getSauces().toArray(new String[0]);
+
+                    String sauce = selectOption("REMOVE A SAUCE", sauces);
+
+                    bowl.removeSauce(sauce);
+
+                    System.out.println(GREEN + sauce + " removed!" + RESET);
+                    break;
+
+                case 0:
+                    return;
+            }
+        }
+    }
+
     private void selectIncludedSides(ThaiBowl bowl) {
 
         String[] sides = {
@@ -496,6 +750,48 @@ public class UserInterface {
             } else {
                 bowl.addIncludedSide(side);
                 System.out.println(GREEN + side + " added!" + RESET);
+            }
+        }
+    }
+
+    private void customizeIncludedSides(ThaiBowl bowl) {
+
+        while (true) {
+
+            System.out.println(GOLD + "\nCUSTOMIZE INCLUDED SIDES" + RESET);
+            System.out.println("Current sides: "
+                    + String.join(", ", bowl.getIncludedSides()));
+
+            System.out.println(GREEN + "[1] " + RESET + "Add Included Sides");
+            System.out.println(GREEN + "[2] " + RESET + "Remove Included Side");
+            System.out.println(GREEN + "[0] " + RESET + "Done");
+
+            int choice = readChoice(0, 2);
+
+            switch (choice) {
+                case 1:
+                    selectIncludedSides(bowl);
+                    break;
+
+                case 2:
+                    if (bowl.getIncludedSides().isEmpty()) {
+                        System.out.println(GRAY +
+                                "There are no included sides to remove." + RESET);
+                        break;
+                    }
+
+                    String[] sides =
+                            bowl.getIncludedSides().toArray(new String[0]);
+
+                    String side = selectOption("REMOVE AN INCLUDED SIDE", sides);
+
+                    bowl.removeIncludedSide(side);
+
+                    System.out.println(GREEN + side + " removed!" + RESET);
+                    break;
+
+                case 0:
+                    return;
             }
         }
     }

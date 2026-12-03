@@ -1,3 +1,4 @@
+
 package org.example;
 
 import java.util.ArrayList;
@@ -7,14 +8,20 @@ public class ThaiBowl extends MenuItem {
 
     private String dishType;
     private String size;
+    private String signatureName;
     private String spiceLevel;
     private List<Topping> toppings;
     private List<String> sauces;
     private List<String> includedSides;
 
     public ThaiBowl(String dishType, String size) {
+        this(dishType, size, "");
+    }
+
+    public ThaiBowl(String dishType, String size, String signatureName) {
         this.dishType = dishType;
         this.size = size;
+        this.signatureName = signatureName;
         this.spiceLevel = "No spice";
         this.toppings = new ArrayList<>();
         this.sauces = new ArrayList<>();
@@ -27,6 +34,10 @@ public class ThaiBowl extends MenuItem {
 
     public String getSize() {
         return size;
+    }
+
+    public String getSignatureName() {
+        return signatureName;
     }
 
     public String getSpiceLevel() {
@@ -57,8 +68,16 @@ public class ThaiBowl extends MenuItem {
         sauces.add(sauce);
     }
 
+    public void removeSauce(String sauce) {
+        sauces.remove(sauce);
+    }
+
     public void addIncludedSide(String side) {
         includedSides.add(side);
+    }
+
+    public void removeIncludedSide(String side) {
+        includedSides.remove(side);
     }
 
     public void setSpiceLevel(String level) {
@@ -91,7 +110,13 @@ public class ThaiBowl extends MenuItem {
 
     @Override
     public String getDescription() {
+
         String description = size + " " + dishType;
+
+        if (!signatureName.isEmpty()) {
+            description = size + " " + signatureName
+                    + " (" + dishType + ")";
+        }
 
         description += "\n  Spice level: " + spiceLevel;
 
