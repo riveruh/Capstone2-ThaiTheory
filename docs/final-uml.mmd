@@ -1,0 +1,136 @@
+classDiagram
+    direction TB
+
+    class Program {
+        +main(args: String[]) void$
+    }
+
+    class UserInterface {
+        -scanner: Scanner
+        -currentOrder: Order
+        +UserInterface()
+        +displayHomeScreen() void
+        -displayOrderScreen() void
+        -addBowl() void
+        -addSignatureBowl() void
+        -customizeSignatureBowl(bowl: ThaiBowl) void
+        -addBowlToOrder(bowl: ThaiBowl) void
+        -selectAllToppings(bowl: ThaiBowl) void
+        -selectSpiceLevel(bowl: ThaiBowl) void
+        -removeToppings(bowl: ThaiBowl) void
+        -customizeSauces(bowl: ThaiBowl) void
+        -customizeIncludedSides(bowl: ThaiBowl) void
+        -addDrink() void
+        -addSide() void
+        -checkout() boolean
+        -cancelOrder() void
+        -readChoice(min: int, max: int) int
+    }
+
+    class MenuItem {
+        <<abstract>>
+        +getPrice() double*
+        +getDescription() String*
+    }
+
+    class ThaiBowl {
+        -dishType: String
+        -size: String
+        -signatureName: String
+        -spiceLevel: String
+        -toppings: List~Topping~
+        -sauces: List~String~
+        -includedSides: List~String~
+        +ThaiBowl(dishType: String, size: String)
+        +ThaiBowl(dishType: String, size: String, signatureName: String)
+        +getDishType() String
+        +getSize() String
+        +getSignatureName() String
+        +getSpiceLevel() String
+        +getToppings() List~Topping~
+        +getSauces() List~String~
+        +getIncludedSides() List~String~
+        +addTopping(topping: Topping) void
+        +removeTopping(topping: Topping) void
+        +addSauce(sauce: String) void
+        +removeSauce(sauce: String) void
+        +addIncludedSide(side: String) void
+        +removeIncludedSide(side: String) void
+        +setSpiceLevel(level: String) void
+        +getPrice() double
+        +getDescription() String
+    }
+
+    class Topping {
+        -name: String
+        -category: String
+        -extra: boolean
+        +Topping(name: String, category: String, extra: boolean)
+        +getName() String
+        +getCategory() String
+        +isExtra() boolean
+        +getPrice(size: String) double
+    }
+
+    class Drink {
+        -flavor: String
+        -size: String
+        +Drink(flavor: String, size: String)
+        +getFlavor() String
+        +getSize() String
+        +getPrice() double
+        +getDescription() String
+    }
+
+    class Side {
+        -type: String
+        +Side(type: String)
+        +getType() String
+        +getPrice() double
+        +getDescription() String
+    }
+
+    class Order {
+        -items: List~MenuItem~
+        +Order()
+        +addItem(item: MenuItem) void
+        +getItems() List~MenuItem~
+        +getTotal() double
+        +getOrderDetails() String
+        +isEmpty() boolean
+        +clear() void
+    }
+
+    class ReceiptManager {
+        -folder: File
+        +ReceiptManager()
+        +ReceiptManager(folder: File)
+        +saveReceipt(order: Order) boolean
+        ~saveReceipt(order: Order, now: LocalDateTime) boolean
+    }
+
+    class SignatureBowlFactory {
+        +createChickenPadThai() ThaiBowl$
+        +createBangkokFireBowl() ThaiBowl$
+    }
+
+    MenuItem <|-- ThaiBowl
+    MenuItem <|-- Drink
+    MenuItem <|-- Side
+
+    ThaiBowl "1" *-- "0..*" Topping : contains
+    Order "1" *-- "0..*" MenuItem : contains
+
+    Program ..> UserInterface : starts
+    UserInterface --> Order : manages
+    UserInterface ..> ThaiBowl : creates
+    UserInterface ..> Drink : creates
+    UserInterface ..> Side : creates
+    UserInterface ..> Topping : creates
+    UserInterface ..> ReceiptManager : uses
+    UserInterface ..> SignatureBowlFactory : uses
+
+    SignatureBowlFactory ..> ThaiBowl : creates
+    SignatureBowlFactory ..> Topping : creates
+
+    ReceiptManager ..> Order : saves
